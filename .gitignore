@@ -1,0 +1,22 @@
+node_modules/
+dist/
+
+# secrets / environment
+.env
+.env.local
+.env.*.local
+
+# runtime data: the JSON store, uploaded audio, and the test scratch dir
+server/data/
+server/data-test/
+
+# build + tool caches
+*.tsbuildinfo
+.vite/
+*.log
+
+# machine-local Claude Code permissions (launch.json is intentionally tracked)
+.claude/settings.local.json
+
+.DS_Store
+Thumbs.db

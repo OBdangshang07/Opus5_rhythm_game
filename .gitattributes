@@ -1,0 +1,12 @@
+# Normalise to LF in the repository; check out with native endings.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.mp3 binary
+*.wav binary
+*.ogg binary
+*.flac binary
+
+# Keep diffs readable / collapsed where it helps review
+package-lock.json linguist-generated=true -diff

@@ -1,0 +1,25 @@
+{
+  "name": "neonbeat",
+  "private": true,
+  "version": "1.0.0",
+  "description": "NeonBeat - full-stack music rhythm game (4K/6K/8K, Web Audio, auto chart generation, editor, replays, online battle)",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "install:all": "npm install",
+    "dev": "concurrently -n server,client -c cyan,magenta \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm run dev --workspace server",
+    "dev:client": "npm run dev --workspace client",
+    "build": "npm run build --workspace server && npm run build --workspace client",
+    "start": "npm run start --workspace server",
+    "typecheck": "npm run typecheck --workspace server && npm run typecheck --workspace client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "engines": {
+    "node": ">=20.10"
+  }
+}

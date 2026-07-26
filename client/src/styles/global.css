@@ -1,0 +1,670 @@
+/* ==========================================================================
+   NeonBeat design system
+   Tokens first, then primitives. Everything is expressed in terms of a
+   4px spacing rhythm, a fixed elevation ladder, and two easing curves —
+   the point is that no view invents its own shadow, radius or timing.
+   ========================================================================== */
+
+:root {
+  /* ---- surface ladder: each step is lighter and closer to the viewer ---- */
+  --bg: #04050c;
+  --bg-deep: #02030a;
+  --surface-1: rgba(19, 24, 46, 0.55);
+  --surface-2: rgba(26, 32, 58, 0.72);
+  --surface-3: rgba(34, 42, 74, 0.86);
+  --surface-solid: #0d1122;
+
+  /* ---- strokes: hairlines are gradients, not flat borders ---- */
+  --stroke: rgba(140, 165, 225, 0.14);
+  --stroke-strong: rgba(160, 195, 255, 0.3);
+  --stroke-glow: rgba(69, 224, 255, 0.55);
+
+  /* ---- accents ---- */
+  --cyan: #45e0ff;
+  --cyan-dim: #1f9fc4;
+  --violet: #9d7bff;
+  --magenta: #ff5ad2;
+  --gold: #ffd76a;
+  --green: #5ef2b0;
+  --red: #ff6b86;
+  --amber: #ffb347;
+
+  --accent-grad: linear-gradient(135deg, var(--cyan) 0%, var(--violet) 52%, var(--magenta) 100%);
+  --accent-grad-soft: linear-gradient(
+    135deg,
+    rgba(69, 224, 255, 0.16) 0%,
+    rgba(157, 123, 255, 0.14) 52%,
+    rgba(255, 90, 210, 0.12) 100%
+  );
+
+  /* ---- text ---- */
+  --text-1: #eef2ff;
+  --text-2: #a6b2d6;
+  --text-3: #6f7c9f;
+  --text-4: #4b5678;
+
+  /* ---- radii ---- */
+  --r-xs: 6px;
+  --r-sm: 9px;
+  --r-md: 13px;
+  --r-lg: 18px;
+  --r-xl: 26px;
+  --r-pill: 999px;
+
+  /* ---- elevation: ambient + key + inner top highlight ---- */
+  --e1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px -6px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --e2: 0 2px 6px rgba(0, 0, 0, 0.42), 0 14px 38px -12px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --e3: 0 4px 12px rgba(0, 0, 0, 0.45), 0 32px 70px -20px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(255, 255, 255, 0.075);
+  --glow-cyan: 0 0 0 1px rgba(69, 224, 255, 0.22), 0 10px 40px -10px rgba(69, 224, 255, 0.45);
+  --glow-gold: 0 0 0 1px rgba(255, 215, 106, 0.28), 0 10px 44px -10px rgba(255, 215, 106, 0.5);
+
+  /* ---- motion ---- */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 0.14s;
+  --t: 0.24s;
+  --t-slow: 0.5s;
+
+  /* ---- type ---- */
+  --font: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, 'Inter', Roboto,
+    'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --mono: ui-monospace, 'Cascadia Mono', 'SF Mono', 'JetBrains Mono', Consolas, monospace;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+*::selection {
+  background: rgba(69, 224, 255, 0.28);
+  color: #fff;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text-1);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--cyan);
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease);
+}
+a:hover {
+  color: #8bebff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(140, 170, 230, 0.18);
+  border-radius: var(--r-pill);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(150, 185, 255, 0.34);
+  background-clip: content-box;
+}
+
+/* ==========================================================================
+   Typography
+   ========================================================================== */
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  line-height: 1.18;
+}
+
+.nb-display {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+/* Gradient-clipped headline text. */
+.nb-grad-text {
+  background: var(--accent-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.nb-eyebrow {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.nb-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 7px;
+}
+
+.nb-sub {
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+.nb-muted {
+  color: var(--text-3);
+}
+
+/* ==========================================================================
+   Panels — gradient hairline via border-box layering, never a flat border
+   ========================================================================== */
+
+.nb-panel {
+  position: relative;
+  border-radius: var(--r-lg);
+  background:
+    linear-gradient(var(--surface-1), var(--surface-1)) padding-box,
+    linear-gradient(150deg, rgba(150, 185, 255, 0.24), rgba(120, 150, 220, 0.05) 42%, rgba(255, 90, 210, 0.14))
+      border-box;
+  border: 1px solid transparent;
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  box-shadow: var(--e2);
+}
+
+.nb-panel.flush {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Raised, interactive variant. */
+.nb-card {
+  position: relative;
+  border-radius: var(--r-md);
+  background:
+    linear-gradient(var(--surface-1), var(--surface-1)) padding-box,
+    linear-gradient(160deg, rgba(150, 185, 255, 0.2), rgba(120, 150, 220, 0.04) 55%, rgba(157, 123, 255, 0.14))
+      border-box;
+  border: 1px solid transparent;
+  box-shadow: var(--e1);
+  transition:
+    transform var(--t) var(--ease),
+    box-shadow var(--t) var(--ease),
+    background var(--t) var(--ease);
+}
+.nb-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--e2);
+}
+
+/* Top sheen used on hero surfaces. */
+.nb-sheen::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+.nb-btn {
+  --btn-bg: linear-gradient(180deg, rgba(58, 74, 130, 0.42), rgba(22, 29, 58, 0.55));
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  background:
+    var(--btn-bg) padding-box,
+    linear-gradient(160deg, rgba(160, 195, 255, 0.3), rgba(120, 150, 220, 0.07)) border-box;
+  color: var(--text-1);
+  font-weight: 600;
+  font-size: 13.5px;
+  letter-spacing: 0.012em;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: var(--e1);
+  transition:
+    transform var(--t-fast) var(--ease),
+    box-shadow var(--t) var(--ease),
+    filter var(--t-fast) var(--ease),
+    opacity var(--t-fast) var(--ease);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.nb-btn:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  box-shadow: var(--e2), 0 0 0 1px rgba(140, 190, 255, 0.16);
+  filter: brightness(1.12);
+}
+.nb-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+  filter: brightness(0.96);
+}
+.nb-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.nb-btn.primary {
+  --btn-bg: var(--accent-grad);
+  color: #05121b;
+  font-weight: 750;
+  border-color: transparent;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.nb-btn.primary:hover:not(:disabled) {
+  box-shadow: var(--e2), 0 12px 40px -10px rgba(69, 224, 255, 0.55);
+}
+
+.nb-btn.gold {
+  --btn-bg: linear-gradient(135deg, var(--gold), #ffab4d);
+  color: #201500;
+  font-weight: 750;
+}
+
+.nb-btn.ghost {
+  --btn-bg: transparent;
+  box-shadow: none;
+  color: var(--text-2);
+}
+.nb-btn.ghost:hover:not(:disabled) {
+  --btn-bg: rgba(120, 160, 240, 0.09);
+  color: var(--text-1);
+  box-shadow: none;
+}
+
+.nb-btn.danger {
+  color: var(--red);
+  --btn-bg: rgba(255, 107, 134, 0.08);
+}
+
+.nb-btn.on {
+  --btn-bg: linear-gradient(180deg, rgba(69, 224, 255, 0.24), rgba(69, 224, 255, 0.1));
+  color: #b6f3ff;
+  box-shadow: var(--e1), inset 0 0 0 1px rgba(69, 224, 255, 0.35);
+}
+
+.nb-btn.sm {
+  padding: 6px 12px;
+  font-size: 12.5px;
+  border-radius: var(--r-xs);
+}
+.nb-btn.lg {
+  padding: 14px 28px;
+  font-size: 15px;
+  border-radius: var(--r-md);
+}
+
+/* Sweeping highlight on the primary CTA. */
+.nb-btn.primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.42) 50%, transparent 70%);
+  transform: translateX(-130%);
+  opacity: 0;
+  pointer-events: none;
+}
+.nb-btn.primary:hover:not(:disabled)::after {
+  animation: nb-sweep 0.85s var(--ease) forwards;
+}
+@keyframes nb-sweep {
+  0% {
+    transform: translateX(-130%);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(130%);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   Form controls
+   ========================================================================== */
+
+.nb-input,
+.nb-select {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--stroke);
+  background: rgba(4, 7, 18, 0.62);
+  outline: none;
+  transition:
+    border-color var(--t-fast) var(--ease),
+    box-shadow var(--t-fast) var(--ease),
+    background var(--t-fast) var(--ease);
+}
+.nb-input::placeholder {
+  color: var(--text-4);
+}
+.nb-input:hover,
+.nb-select:hover {
+  border-color: var(--stroke-strong);
+}
+.nb-input:focus,
+.nb-select:focus {
+  border-color: var(--cyan);
+  background: rgba(4, 7, 18, 0.85);
+  box-shadow: 0 0 0 3px rgba(69, 224, 255, 0.13);
+}
+.nb-input.sm,
+.nb-select.sm {
+  padding: 6px 10px;
+  border-radius: var(--r-xs);
+  font-size: 12.5px;
+}
+.nb-select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-3) 50%),
+    linear-gradient(135deg, var(--text-3) 50%, transparent 50%);
+  background-position: right 14px center, right 9px center;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 30px;
+}
+.nb-select option {
+  background: var(--surface-solid);
+}
+
+input[type='checkbox'] {
+  accent-color: var(--cyan);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.nb-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+}
+.nb-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, rgba(69, 224, 255, 0.6), rgba(157, 123, 255, 0.55), rgba(255, 90, 210, 0.55));
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+.nb-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #cfe9ff 60%, #8fd4ff);
+  border: none;
+  box-shadow: 0 0 0 2px rgba(69, 224, 255, 0.8), 0 4px 14px rgba(69, 224, 255, 0.55);
+  transition: transform var(--t-fast) var(--ease);
+}
+.nb-range::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+}
+.nb-range::-moz-range-track {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, rgba(69, 224, 255, 0.6), rgba(255, 90, 210, 0.55));
+}
+.nb-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #eaf4ff;
+  border: 2px solid var(--cyan);
+}
+
+/* ==========================================================================
+   Chips, badges, dividers
+   ========================================================================== */
+
+.nb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--stroke);
+  background: rgba(255, 255, 255, 0.035);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.nb-chip.accent {
+  border-color: rgba(69, 224, 255, 0.4);
+  background: rgba(69, 224, 255, 0.1);
+  color: #a5ecff;
+}
+.nb-chip.gold {
+  border-color: rgba(255, 215, 106, 0.4);
+  background: rgba(255, 215, 106, 0.1);
+  color: var(--gold);
+}
+.nb-chip.good {
+  border-color: rgba(94, 242, 176, 0.38);
+  background: rgba(94, 242, 176, 0.09);
+  color: var(--green);
+}
+.nb-chip.bad {
+  border-color: rgba(255, 107, 134, 0.38);
+  background: rgba(255, 107, 134, 0.09);
+  color: var(--red);
+}
+.nb-chip.lg {
+  padding: 6px 13px;
+  font-size: 12px;
+  color: var(--text-1);
+}
+
+.nb-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  flex: none;
+}
+.nb-dot.on {
+  background: var(--green);
+  box-shadow: 0 0 9px var(--green);
+}
+
+.nb-rule {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(90deg, transparent, var(--stroke), transparent);
+  margin: 0;
+}
+
+/* ==========================================================================
+   Layout helpers
+   ========================================================================== */
+
+.nb-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 34px 24px 80px;
+}
+.nb-page.wide {
+  max-width: 1500px;
+}
+.nb-page.narrow {
+  max-width: 880px;
+}
+
+.nb-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.nb-scroll {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.nb-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nb-stat b {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.nb-stat span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* ==========================================================================
+   Motion
+   ========================================================================== */
+
+.nb-fade-enter-active,
+.nb-fade-leave-active {
+  transition: opacity 0.2s var(--ease), transform 0.28s var(--ease);
+}
+.nb-fade-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.nb-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-5px);
+}
+
+/* Staggered entrance for lists/grids: set --i on each child. */
+@keyframes nb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.nb-rise {
+  animation: nb-rise 0.55s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+@keyframes nb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.nb-spinner {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  border-top-color: var(--cyan);
+  animation: nb-spin 0.75s linear infinite;
+  flex: none;
+}
+
+@keyframes nb-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes nb-shimmer {
+  to {
+    background-position: 200% 0;
+  }
+}
+.nb-skeleton {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.09) 37%, rgba(255, 255, 255, 0.04) 63%);
+  background-size: 200% 100%;
+  animation: nb-shimmer 1.4s linear infinite;
+  border-radius: var(--r-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
