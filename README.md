@@ -1,7 +1,46 @@
 # NeonBeat — 全栈音乐节奏游戏
 
+[![CI](https://github.com/OBdangshang07/Opus5_rhythm_game/actions/workflows/ci.yml/badge.svg)](https://github.com/OBdangshang07/Opus5_rhythm_game/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-45e0ff.svg)](LICENSE)
+![Node](https://img.shields.io/badge/node-%E2%89%A520.10-5ef2b0.svg)
+
 Web Audio 驱动的下落式音游。支持 4K / 6K / 8K，单点 / 长按 / 跨轨滑键，任意音频自动生成谱面，
 内置可视化谱面编辑器，判定 / 计分 / Mods / 回放 / 排行榜 / 好友 / 实时双人对战一应俱全。
+
+<details>
+<summary><b>English summary</b></summary>
+
+A complete, self-contained downscroll rhythm game — engine, editor, backend and all.
+
+- **2.5D perspective playfield.** Lanes converge on a vanishing point via a real
+  perspective divide; notes are depth-scaled slabs. Presentation only — judgement is
+  provably unaffected (the same run scores identically at 0% and 62% perspective).
+- **Millisecond timing.** The judgement clock comes from `AudioContext.currentTime`,
+  smoothed against `performance.now()`; input is judged from the event's own
+  `timeStamp`, removing a frame of quantisation. Independent audio/visual offset
+  calibration with interactive measurement.
+- **4K / 6K / 8K**, with tap, hold and cross-lane slide notes. Five-tier judgement
+  (Perfect ±16 ms … Miss) with OD-scaled windows; Hidden / Mirror / 0.5×–2× rate mods.
+- **Automatic chart generation from any audio** — log-magnitude spectral flux onset
+  detection, autocorrelation tempo estimation, spectral-centroid lane mapping, with
+  playability constraints enforced. Plus a visual editor (waveform, beat grid, snapping).
+- **Exact replays** — the recorded input stream is re-fed to the same judging code,
+  so a replay reproduces the original score bit-for-bit.
+- **Backend**: JWT auth, server-validated score submission, mod-bucketed leaderboards,
+  friends, and 1v1 realtime rooms synchronised by an absolute server timestamp.
+- **Zero binary assets.** All six built-in tracks are synthesised offline with Web Audio
+  and cached in IndexedDB; even the cover art is generated from a hash of the chart id.
+- **90 tests** covering judgement, scoring, replay determinism, onset detection, the
+  tutorial charts, and the full HTTP/WebSocket surface.
+
+```bash
+npm install && npm run dev
+```
+
+Everything below is in Chinese — the architecture notes, the timing model, the
+scoring formulas and the API reference. Machine translation handles it well.
+
+</details>
 
 ```bash
 npm install
@@ -459,3 +498,24 @@ WebSocket、SPA 路由全部走同一端口）。反向代理需放行 `/ws` 的
 
 已知限制：JSON 文档存储为单进程内存态 + 防抖落盘，因此**不能横向扩多实例**；
 需要多副本时替换 `server/src/db/store.ts` 为真实数据库即可，上层代码无需改动。
+
+---
+
+## 参与与许可
+
+**许可证：[MIT](LICENSE)** —— 可自由使用、修改、再发布，包括商用，只需保留版权声明。
+
+欢迎 issue 和 PR。提 PR 前请确保本地这三条都过（CI 会跑同样的检查，Node 20 与 22 各一遍）：
+
+```bash
+npm run typecheck
+npm test --workspace client
+npm test --workspace server
+```
+
+改动如果涉及判定、计分、谱面生成或 2.5D 投影，请连带补上或更新对应的测试 ——
+这几块的正确性完全靠测试守着，`client/tests/engine.spec.ts` 里有现成的范式可以参考。
+
+内置曲目与谱面是程序生成的：`client/src/core/audio/synth.ts`（音频）与
+`server/src/db/seed.ts`（谱面）里的 **BPM 与小节数必须保持一致**，否则该曲所有谱面会静默偏拍；
+改动生成器后记得递增 `seed.ts` 里的 `BUILTIN_REVISION`，服务端会据此自动重新生成。
